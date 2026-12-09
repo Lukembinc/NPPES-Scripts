@@ -64,7 +64,10 @@ def search(
         if text.strip():
             # Names in the source files are upper case.
             mask &= df[column].str.contains(text.strip().upper(), regex=False)
-    return df[mask].sort_values([LAST_NAME, FIRST_NAME, ORG_NAME])
+    # Treat blank names as missing so organizations sort after individuals.
+    return df[mask].sort_values(
+        [LAST_NAME, FIRST_NAME, ORG_NAME], key=lambda col: col.mask(col == "")
+    )
 
 
 st.set_page_config(page_title="Dentist Search", page_icon="🦷", layout="wide")
@@ -110,6 +113,7 @@ with st.sidebar:
     last_name = st.text_input("Last name", help="Partial names work.")
     include_orgs = st.checkbox(
         "Include organizations",
+        value=True,
         help="Practices and other organizations have no provider first or last "
         "name, so a name search always leaves them out.",
     )
