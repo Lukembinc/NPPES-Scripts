@@ -16,23 +16,6 @@ LAST_NAME = "Provider Last Name (Legal Name)"
 ORG_NAME = "Provider Organization Name (Legal Business Name)"
 SPECIALTY_COLS = [f"Specialty {i}" for i in range(1, 6)]
 
-# Columns in the default view, with shorter headings.
-SUMMARY_COLS = {
-    "NPI": "NPI",
-    FIRST_NAME: "First Name",
-    LAST_NAME: "Last Name",
-    "Provider Credential Text": "Credential",
-    ORG_NAME: "Organization",
-    "Specialties": "Specialties",
-    "Practice Address": "Address",
-    "Practice Address2": "Address 2",
-    "Practice Address City": "City",
-    "Practice Address State": "State",
-    "Practice Address ZipCode": "ZIP",
-    "Practice Address County": "County",
-    "Practice Address Telephone": "Phone",
-}
-
 STATE_NAMES = {
     "AK": "Alaska", "AL": "Alabama", "AR": "Arkansas", "AZ": "Arizona",
     "CA": "California", "CO": "Colorado", "CT": "Connecticut",
@@ -84,17 +67,6 @@ def search(
     return df[mask].sort_values([LAST_NAME, FIRST_NAME, ORG_NAME])
 
 
-def summarize(df: pd.DataFrame) -> pd.DataFrame:
-    """Keep the key columns and combine the five specialty columns into one."""
-    specialties = [
-        "; ".join(dict.fromkeys(value for value in row if value))
-        for row in df[SPECIALTY_COLS].itertuples(index=False, name=None)
-    ]
-    return df.assign(Specialties=specialties)[list(SUMMARY_COLS)].rename(
-        columns=SUMMARY_COLS
-    )
-
-
 st.set_page_config(page_title="Dentist Search", page_icon="🦷", layout="wide")
 st.title("Dentist Search")
 
@@ -141,19 +113,12 @@ with st.sidebar:
         help="Practices and other organizations have no provider first or last "
         "name, so a name search always leaves them out.",
     )
-    all_columns = st.checkbox(
-        "Show all columns", help="Applies to the table and the CSV download."
-    )
 
-matches = search(providers, specialties, first_name, last_name, include_orgs)
+results = search(providers, specialties, first_name, last_name, include_orgs)
 
-if matches.empty:
+if results.empty:
     st.warning("No providers match these filters. Try a shorter name or fewer filters.")
     st.stop()
-
-results = matches if all_columns else summarize(matches)
-if not all_columns and not include_orgs:
-    results = results.drop(columns="Organization")  # always blank for individuals
 
 count_col, download_col = st.columns([3, 1], vertical_alignment="center")
 noun = "result" if len(results) == 1 else "results"
