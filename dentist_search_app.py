@@ -8,7 +8,8 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-DATA_DIR = Path(__file__).parent / "Dentists by State"
+# The data folder sits beside this script's folder (NPPES-Scripts), not inside it.
+DATA_DIR = Path(__file__).resolve().parent.parent / "Dentists by State"
 
 FIRST_NAME = "Provider First Name"
 LAST_NAME = "Provider Last Name (Legal Name)"
