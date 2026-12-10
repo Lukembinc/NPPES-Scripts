@@ -131,7 +131,7 @@ download_col.download_button(
     "Download CSV",
     # Passing a function means the CSV is only built when the button is clicked.
     data=lambda: results.to_csv(index=False).encode("utf-8"),
-    file_name=f"dentists_{state}.csv",
+    file_name=f"NPPES_{state}_Dental_filtered.csv",
     mime="text/csv",
     on_click="ignore",
     type="primary",
